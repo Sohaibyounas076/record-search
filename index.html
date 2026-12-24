@@ -65,7 +65,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .info { margin: 14px 2px 8px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; color: var(--muted); font-size: 15px; }
 .info b { color: var(--ink); }
 .tablewrap { background: var(--card); border-radius: 12px; box-shadow: 0 2px 10px rgba(20,33,61,.08); overflow: auto; max-height: 68vh; }
-table { border-collapse: collapse; width: 100%; min-width: 1150px; }
+table { border-collapse: collapse; width: 100%; min-width: 1350px; }
 th { position: sticky; top: 0; background: #e8eef7; color: var(--brand); font-size: 15px; padding: 2px 10px; text-align: right; border-bottom: 2px solid var(--brand); white-space: nowrap; z-index: 1; }
 td { padding: 1px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; font-size: 17px; }
 tr:nth-child(even) td { background: #f8fafd; }
@@ -171,7 +171,7 @@ input[type=date] { direction: ltr; }
 
 <section id="app" hidden>
   <header class="top">
-    <h1>تھانہ اربن ایریا، ملزمان ریکارڈ سرچ</h1>
+    <h1>ملزمان ریکارڈ سرچ، سرگودھا</h1>
     <div class="hdr-actions">
       <small id="dbInfo"></small>
       <span class="who" id="whoami"></span>
@@ -203,7 +203,7 @@ input[type=date] { direction: ltr; }
         <thead>
           <tr>
             <th>نمبر</th><th>نام ملزم</th><th>ولدیت / زوجہ</th><th>شناختی کارڈ</th><th>ایف آئی آر نمبر</th>
-            <th>تاریخ مقدمہ</th><th>زیر دفعہ</th><th>پوزیشن مقدمہ</th><th>پوزیشن ملزم</th><th>ماخذ</th>
+            <th>تھانہ</th><th>تاریخ مقدمہ</th><th>زیر دفعہ</th><th>پوزیشن مقدمہ</th><th>پوزیشن ملزم</th><th>ماخذ</th>
           </tr>
         </thead>
         <tbody id="rows"></tbody>
@@ -283,11 +283,12 @@ input[type=date] { direction: ltr; }
 
       <div id="pane-data" hidden>
         <h3 class="sec-title">ڈیٹا اپ ڈیٹ</h3>
-        <p class="helptext">ریکارڈ بدلنے ہوں تو نئی records.json یہاں چنیں۔ براؤزر اسے انکرپٹ کر کے نئی data.enc.js فائل ڈاؤن لوڈ کرے گا۔ اس فائل کو GitHub پر پرانی فائل کی جگہ اپ لوڈ کریں۔ صارفین کے پاس ورڈ نہیں بدلتے۔</p>
+        <p class="helptext">تمام تھانوں کی records.json فائلیں ایک ساتھ چنیں، پھر ہر فائل کے نیچے اس کا تھانہ لکھیں۔ جو فائل نہیں چنیں گے اس کا ڈیٹا نئی فائل میں نہیں ہو گا۔ براؤزر اسے انکرپٹ کر کے نئی data.enc.js فائل ڈاؤن لوڈ کرے گا۔ اس فائل کو GitHub پر پرانی فائل کی جگہ اپ لوڈ کریں۔ صارفین کے پاس ورڈ نہیں بدلتے۔</p>
         <div class="formrow" style="grid-template-columns: 2fr auto">
-          <div><label for="dataFile">records.json</label><input id="dataFile" type="file" accept=".json,application/json"></div>
+          <div><label for="dataFile">records.json</label><input id="dataFile" type="file" accept=".json,application/json" multiple></div>
           <div><button id="dataBuild" type="button">data.enc.js بنائیں</button></div>
         </div>
+        <div id="dataPs"></div>
         <div id="dataMsg" class="msg"></div>
       </div>
     </div>
@@ -312,7 +313,7 @@ input[type=date] { direction: ltr; }
       <h2 id="entTitle">نتائج</h2>
       <div class="tablewrap" style="max-height:60vh">
         <table class="rt" style="min-width:560px">
-          <thead><tr><th>نمبر</th><th>نام ملزم</th><th>ولدیت</th><th>شناختی کارڈ</th><th>ایف آئی آر</th></tr></thead>
+          <thead><tr><th>نمبر</th><th>نام ملزم</th><th>ولدیت</th><th>شناختی کارڈ</th><th>ایف آئی آر</th><th>تھانہ</th></tr></thead>
           <tbody id="entBody"></tbody>
         </table>
       </div>

@@ -270,11 +270,12 @@
         td('ولدیت', esc(r.father)) +
         td('شناختی کارڈ', ltr(r.cnic ? window.PoliceSearch.formatCnic(r.cnic) : '')) +
         td('ایف آئی آر', ltr(r.fir)) +
+        td('تھانہ', esc('PS: ' + r.ps)) +
         '</tr>';
     });
     $('entTitle').textContent = l.user_name + ': ' + (l.result_count == null ? shown : l.result_count) + ' نتائج' +
       (l.result_snos && l.result_count > l.result_snos.length ? ' (پہلے ' + l.result_snos.length + ' دکھائے گئے)' : '');
-    $('entBody').innerHTML = html || '<tr><td colspan="5" class="empty">ریکارڈ نہیں ملے۔</td></tr>';
+    $('entBody').innerHTML = html || '<tr><td colspan="6" class="empty">ریکارڈ نہیں ملے۔</td></tr>';
     $('entDialog').hidden = false;
   }
 
@@ -307,7 +308,7 @@
   }
 
   /* ---------- ڈیٹا اپ ڈیٹ (records.json سے نئی data.enc.js) ---------- */
-  var FIELDS = ['sno', 'name', 'father', 'cnic', 'fir', 'date', 'sections', 'caseStatus', 'accusedStatus', 'statusDate', 'nominee', 'phone', 'src'];
+  var FIELDS = ['sno', 'name', 'father', 'cnic', 'fir', 'date', 'sections', 'caseStatus', 'accusedStatus', 'statusDate', 'nominee', 'phone', 'src', 'ps'];
   function g(r, k) { return Object.prototype.hasOwnProperty.call(r, k) ? r[k] : ''; }
   function cleanDate(s) { return String(s || '').trim().replace(/-\s+/g, '-'); }
   function cleanCnic(s) { return String(s || '').trim().replace(/\s+/g, ''); }
@@ -323,16 +324,60 @@
       return [sno, g(r, 'name'), g(r, 'father'), cleanCnic(g(r, 'cnic')), g(r, 'fir'),
         cleanDate(g(r, 'date')), cleanSections(g(r, 'sections')), g(r, 'case_status'),
         g(r, 'accused_status'), cleanDate(g(r, 'cur_status_date')), g(r, 'nominee_type'),
-        String(g(r, 'phone') || '').replace(/\s+/g, ''), g(r, 'file') + '-' + g(r, 'page')];
+        String(g(r, 'phone') || '').replace(/\s+/g, ''), g(r, 'file') + '-' + g(r, 'page'), String(g(r, 'ps') || '').trim()];
     });
   }
+  // ہر چنی ہوئی فائل کے لیے تھانے کا نام پوچھنے کا خانہ
+  function showPsInputs() {
+    var files = $('dataFile').files, html = '';
+    for (var i = 0; i < files.length; i++) {
+      var val = files.length === 1 ? window.PoliceSearch.DEFAULT_PS : '';
+      html += '<div><label for="ps' + i + '">تھانہ: <span class="ltr">' + esc(files[i].name) + '</span></label>' +
+        '<input id="ps' + i + '" type="text" dir="auto" value="' + esc(val) + '" placeholder="مثال: ' + window.PoliceSearch.DEFAULT_PS + '"></div>';
+    }
+    $('dataPs').innerHTML = html;
+  }
+
+  // سب فائلیں ملاتا ہے۔ اربن ایریا پہلے آتا ہے تاکہ اس کے پرانے نمبر نہ بدلیں۔
+  // کسی دوسری فائل کے نمبر ٹکرائیں تو اس پوری فائل کے نمبر آگے سے شروع ہوتے ہیں۔
+  function mergeFiles(list) {
+    var main = window.PoliceSearch.DEFAULT_PS, used = {}, max = 0, all = [];
+    list.sort(function (a, b) { return (b.ps === main) - (a.ps === main); });
+    list.forEach(function (item) {
+      var rows = item.rows.map(function (r) {
+        var sno = Math.trunc(Number(r.sno));
+        if (!isFinite(sno)) throw new Error('sno درست نہیں');
+        return Object.assign({}, r, { sno: sno, ps: String(r.ps || '').trim() || item.ps });
+      });
+      var clash = rows.some(function (r) { return used[r.sno]; });
+      var offset = clash ? max : 0;
+      rows.forEach(function (r) {
+        r.sno += offset; used[r.sno] = true;
+        if (r.sno > max) max = r.sno;
+        all.push(r);
+      });
+    });
+    return all;
+  }
+
   async function buildData() {
-    var m = $('dataMsg'), btn = $('dataBuild'), f = $('dataFile').files[0];
-    if (!f) return say(m, 'پہلے records.json فائل چنیں۔', false);
+    var m = $('dataMsg'), btn = $('dataBuild'), files = $('dataFile').files;
+    if (!files.length) return say(m, 'پہلے records.json فائل چنیں۔', false);
+    var names = [];
+    for (var i = 0; i < files.length; i++) {
+      var n = $('ps' + i) ? $('ps' + i).value.trim() : '';
+      if (!n) return say(m, 'ہر فائل کا تھانہ لکھیں۔', false);
+      names.push(n);
+    }
     btn.disabled = true; say(m, 'فائل پڑھی جا رہی ہے...', true);
     try {
-      var rows = JSON.parse(await f.text());
-      if (!Array.isArray(rows) || !rows.length) throw new Error('فائل میں ریکارڈ نہیں ہیں');
+      var list = [];
+      for (var j = 0; j < files.length; j++) {
+        var part = JSON.parse(await files[j].text());
+        if (!Array.isArray(part) || !part.length) throw new Error(files[j].name + ' میں ریکارڈ نہیں ہیں');
+        list.push({ ps: names[j], rows: part });
+      }
+      var rows = mergeFiles(list);
       var payload = JSON.stringify({ fields: FIELDS, rows: compact(rows) });
       say(m, 'انکرپٹ ہو رہا ہے...', true);
       var text = await A.buildDataFile(new TextEncoder().encode(payload));
@@ -375,6 +420,7 @@
     });
     $('entClose').addEventListener('click', function () { $('entDialog').hidden = true; });
     $('dataBuild').addEventListener('click', buildData);
+    $('dataFile').addEventListener('change', showPsInputs);
   }
 
   function open() {
@@ -395,7 +441,7 @@
     $('nuName').value = ''; $('nuPass').value = ''; $('pwNew').value = '';
     $('lfUser').innerHTML = '<option value="">سب صارفین</option>';
     $('lfAction').value = ''; $('lfFrom').value = ''; $('lfTo').value = '';
-    $('dataFile').value = '';
+    $('dataFile').value = ''; $('dataPs').innerHTML = '';
     LOG.page = 0; LOG.total = 0;
   }
 

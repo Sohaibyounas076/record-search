@@ -38,6 +38,9 @@
 
   function digitsOnly(s) { return normDigits(String(s == null ? '' : s)).replace(/\D/g, ''); }
 
+  // جس ریکارڈ میں تھانہ درج نہ ہو وہ اسی تھانے کا ہے (پرانا ڈیٹا)
+  var DEFAULT_PS = 'اربن ایریا سرگودھا';
+
   // ڈیٹا کو سرچ کے لیے تیار کرتا ہے
   function buildIndex(data) {
     var f = data.fields, idx = {};
@@ -47,6 +50,7 @@
       var row = data.rows[r];
       var rec = {};
       for (var k in idx) rec[k] = row[idx[k]];
+      rec.ps = String(rec.ps || '').trim() || DEFAULT_PS;
       rec.nameNS = noSpace(normText(rec.name));
       rec.fatherNS = noSpace(normText(rec.father));
       rec.firN = normFir(rec.fir);
@@ -144,7 +148,7 @@
     return c || '';
   }
 
-  var api = { normText: normText, digitsOnly: digitsOnly, buildIndex: buildIndex, search: search, formatCnic: formatCnic };
+  var api = { normText: normText, digitsOnly: digitsOnly, buildIndex: buildIndex, search: search, formatCnic: formatCnic, DEFAULT_PS: DEFAULT_PS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PoliceSearch = api;
 })(typeof self !== 'undefined' ? self : this);
