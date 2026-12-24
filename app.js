@@ -185,6 +185,7 @@
       cell('ولدیت / زوجہ', esc(r.father)) +
       cell('شناختی کارڈ', cnicCell(r) + (item.fuzzy ? '<span class="tag">ملتا جلتا</span>' : '')) +
       cell('ایف آئی آر نمبر', ltr(r.fir)) +
+      cell('تھانہ', esc('PS: ' + r.ps)) +
       cell('تاریخ مقدمہ', ltr(r.date)) +
       cell('زیر دفعہ', r.sections ? '<span class="ltr" style="max-width:320px">' + esc(r.sections) + '</span>' : '') +
       cell('پوزیشن مقدمہ', esc(r.caseStatus)) +
@@ -251,6 +252,7 @@
     { t: 'ولدیت / زوجہ', w: 200, k: 'father' },
     { t: 'شناختی کارڈ', w: 190, k: 'cnic', ltr: true },
     { t: 'ایف آئی آر نمبر', w: 120, k: 'fir', ltr: true },
+    { t: 'تھانہ', w: 230, k: 'ps', bold: true },
     { t: 'تاریخ مقدمہ', w: 160, k: 'date', ltr: true },
     { t: 'زیر دفعہ', w: 300, k: 'sections', ltr: true },
     { t: 'پوزیشن مقدمہ', w: 170, k: 'caseStatus' },
@@ -294,6 +296,7 @@
       var t = PS.formatCnic(r.cnic);
       return item.fuzzy ? t + ' (ملتا جلتا)' : t;
     }
+    if (col.k === 'ps') return 'PS: ' + r.ps;
     return String(r[col.k] == null ? '' : r[col.k]);
   }
 
@@ -335,7 +338,7 @@
     // عنوان
     ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
     ctx.fillStyle = '#0b3d6e'; ctx.font = 'bold 28px ' + URDU_FONT;
-    ctx.fillText('تھانہ اربن ایریا، ملزمان ریکارڈ سرچ', W - MARGIN, 38);
+    ctx.fillText('ملزمان ریکارڈ سرچ، سرگودھا', W - MARGIN, 38);
     ctx.fillStyle = '#14213d'; ctx.font = '17px ' + URDU_FONT;
     ctx.fillText('تلاش: ' + (criteriaText() || '-'), W - MARGIN, 80);
     var now = new Date();
