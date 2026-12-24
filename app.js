@@ -191,7 +191,6 @@
       cell('زیر دفعہ', r.sections ? '<span class="ltr" style="max-width:320px">' + esc(r.sections) + '</span>' : '') +
       cell('پوزیشن مقدمہ', esc(r.caseStatus)) +
       cell('پوزیشن ملزم', esc(r.accusedStatus)) +
-      cell('ماخذ', ltr(r.src), 'src') +
       '</tr>';
   }
 
@@ -258,8 +257,7 @@
     { t: 'تاریخ مقدمہ', w: 160, k: 'date', ltr: true },
     { t: 'زیر دفعہ', w: 300, k: 'sections', ltr: true },
     { t: 'پوزیشن مقدمہ', w: 170, k: 'caseStatus' },
-    { t: 'پوزیشن ملزم', w: 160, k: 'accusedStatus' },
-    { t: 'ماخذ', w: 80, k: 'src', ltr: true }
+    { t: 'پوزیشن ملزم', w: 160, k: 'accusedStatus' }
   ];
   var URDU_FONT = '"NastaliqApp","Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Urdu Typesetting",Tahoma,Arial,sans-serif';
   var LATIN_FONT = 'Arial,"Segoe UI",sans-serif';
