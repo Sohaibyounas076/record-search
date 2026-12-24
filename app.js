@@ -183,6 +183,7 @@
       cell('نمبر', ltr(r.sno), 'num') +
       cell('نام ملزم', esc(r.name), 'name') +
       cell('ولدیت / زوجہ', esc(r.father)) +
+      cell('پتہ', esc(r.address)) +
       cell('شناختی کارڈ', cnicCell(r) + (item.fuzzy ? '<span class="tag">ملتا جلتا</span>' : '')) +
       cell('ایف آئی آر نمبر', ltr(r.fir)) +
       cell('تھانہ', esc('PS: ' + r.ps)) +
@@ -250,6 +251,7 @@
     { t: 'نمبر', w: 66, k: 'sno', ltr: true },
     { t: 'نام ملزم', w: 200, k: 'name', bold: true },
     { t: 'ولدیت / زوجہ', w: 200, k: 'father' },
+    { t: 'پتہ', w: 260, k: 'address' },
     { t: 'شناختی کارڈ', w: 190, k: 'cnic', ltr: true },
     { t: 'ایف آئی آر نمبر', w: 120, k: 'fir', ltr: true },
     { t: 'تھانہ', w: 230, k: 'ps', bold: true },

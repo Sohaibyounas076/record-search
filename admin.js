@@ -308,7 +308,7 @@
   }
 
   /* ---------- ڈیٹا اپ ڈیٹ (records.json سے نئی data.enc.js) ---------- */
-  var FIELDS = ['sno', 'name', 'father', 'cnic', 'fir', 'date', 'sections', 'caseStatus', 'accusedStatus', 'statusDate', 'nominee', 'phone', 'src', 'ps'];
+  var FIELDS = ['sno', 'name', 'father', 'cnic', 'fir', 'date', 'sections', 'caseStatus', 'accusedStatus', 'statusDate', 'nominee', 'phone', 'src', 'ps', 'address'];
   function g(r, k) { return Object.prototype.hasOwnProperty.call(r, k) ? r[k] : ''; }
   function cleanDate(s) { return String(s || '').trim().replace(/-\s+/g, '-'); }
   function cleanCnic(s) { return String(s || '').trim().replace(/\s+/g, ''); }
@@ -324,7 +324,7 @@
       return [sno, g(r, 'name'), g(r, 'father'), cleanCnic(g(r, 'cnic')), g(r, 'fir'),
         cleanDate(g(r, 'date')), cleanSections(g(r, 'sections')), g(r, 'case_status'),
         g(r, 'accused_status'), cleanDate(g(r, 'cur_status_date')), g(r, 'nominee_type'),
-        String(g(r, 'phone') || '').replace(/\s+/g, ''), g(r, 'file') + '-' + g(r, 'page'), String(g(r, 'ps') || '').trim()];
+        String(g(r, 'phone') || '').replace(/\s+/g, ''), g(r, 'file') + '-' + g(r, 'page'), String(g(r, 'ps') || '').trim(), String(g(r, 'address') || '').trim()];
     });
   }
   // ہر چنی ہوئی فائل کے لیے تھانے کا نام پوچھنے کا خانہ
@@ -358,6 +358,55 @@
       });
     });
     return all;
+  }
+
+  // موجودہ ڈیٹا میں نئے ریکارڈ جوڑتا ہے۔ پرانے ریکارڈ اور ان کے نمبر نہیں بدلتے۔
+  function appendRows(data, records) {
+    var keyCols = ['ps', 'name', 'father', 'fir', 'sections', 'address'].map(function (k) { return FIELDS.indexOf(k); });
+    function key(row) { return JSON.stringify(keyCols.map(function (i) { return row[i]; })); }
+    var max = 0, seen = new Set();
+    var rows = data.rows.map(function (old) {
+      var row = FIELDS.map(function (f) {
+        var i = data.fields.indexOf(f);
+        return i === -1 || old[i] == null ? '' : old[i];
+      });
+      var ps = FIELDS.indexOf('ps');
+      if (!row[ps]) row[ps] = window.PoliceSearch.DEFAULT_PS;
+      if (row[0] > max) max = row[0];
+      seen.add(key(row));
+      return row;
+    });
+    var before = rows.length, added = 0;
+    compact(records).forEach(function (row) {
+      if (!row[FIELDS.indexOf('ps')]) throw new Error('نئی فائل کے ہر ریکارڈ میں تھانہ (ps) ہونا ضروری ہے');
+      if (seen.has(key(row))) return; // پہلے سے موجود
+      row[0] = ++max; rows.push(row); added++;
+    });
+    return { rows: rows, before: before, added: added, skipped: records.length - added };
+  }
+
+  async function addData() {
+    var m = $('dataMsg'), btn = $('addBuild'), f = $('addFile').files[0];
+    if (!f) return say(m, 'پہلے نئی json فائل چنیں۔', false);
+    btn.disabled = true; say(m, 'ڈیٹا ملایا جا رہا ہے...', true);
+    try {
+      var records = JSON.parse(await f.text());
+      if (!Array.isArray(records) || !records.length) throw new Error('فائل میں ریکارڈ نہیں ہیں');
+      var out = appendRows(await A.decryptData(), records);
+      if (!out.added) throw new Error('یہ تمام ریکارڈ پہلے سے موجود ہیں');
+      var text = await A.buildDataFile(new TextEncoder().encode(JSON.stringify({ fields: FIELDS, rows: out.rows })));
+      if (await A.verifyDataText(text) !== out.before + out.added) throw new Error('جانچ ناکام: ریکارڈ کی تعداد نہیں ملی');
+      download(text);
+      say(m, 'data.enc.js بن گئی۔ پرانے: ' + out.before + '، نئے: ' + out.added + '، پہلے سے موجود: ' + out.skipped + '، کل: ' + out.rows.length, true);
+    } catch (e) { say(m, 'مسئلہ آیا: ' + (e && e.message ? e.message : e), false); }
+    btn.disabled = false;
+  }
+
+  function download(text) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/javascript' })); a.download = 'data.enc.js';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
 
   async function buildData() {
@@ -420,6 +469,7 @@
     });
     $('entClose').addEventListener('click', function () { $('entDialog').hidden = true; });
     $('dataBuild').addEventListener('click', buildData);
+    $('addBuild').addEventListener('click', addData);
     $('dataFile').addEventListener('change', showPsInputs);
   }
 
@@ -441,7 +491,7 @@
     $('nuName').value = ''; $('nuPass').value = ''; $('pwNew').value = '';
     $('lfUser').innerHTML = '<option value="">سب صارفین</option>';
     $('lfAction').value = ''; $('lfFrom').value = ''; $('lfTo').value = '';
-    $('dataFile').value = ''; $('dataPs').innerHTML = '';
+    $('dataFile').value = ''; $('dataPs').innerHTML = ''; $('addFile').value = '';
     LOG.page = 0; LOG.total = 0;
   }
 

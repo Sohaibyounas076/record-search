@@ -51,6 +51,7 @@
       var rec = {};
       for (var k in idx) rec[k] = row[idx[k]];
       rec.ps = String(rec.ps || '').trim() || DEFAULT_PS;
+      rec.address = rec.address || '';
       rec.nameNS = noSpace(normText(rec.name));
       rec.fatherNS = noSpace(normText(rec.father));
       rec.firN = normFir(rec.fir);

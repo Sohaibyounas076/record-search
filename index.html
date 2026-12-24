@@ -65,7 +65,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .info { margin: 14px 2px 8px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; color: var(--muted); font-size: 15px; }
 .info b { color: var(--ink); }
 .tablewrap { background: var(--card); border-radius: 12px; box-shadow: 0 2px 10px rgba(20,33,61,.08); overflow: auto; max-height: 68vh; }
-table { border-collapse: collapse; width: 100%; min-width: 1350px; }
+table { border-collapse: collapse; width: 100%; min-width: 1600px; }
 th { position: sticky; top: 0; background: #e8eef7; color: var(--brand); font-size: 15px; padding: 2px 10px; text-align: right; border-bottom: 2px solid var(--brand); white-space: nowrap; z-index: 1; }
 td { padding: 1px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; font-size: 17px; }
 tr:nth-child(even) td { background: #f8fafd; }
@@ -202,7 +202,7 @@ input[type=date] { direction: ltr; }
       <table class="rt">
         <thead>
           <tr>
-            <th>نمبر</th><th>نام ملزم</th><th>ولدیت / زوجہ</th><th>شناختی کارڈ</th><th>ایف آئی آر نمبر</th>
+            <th>نمبر</th><th>نام ملزم</th><th>ولدیت / زوجہ</th><th>پتہ</th><th>شناختی کارڈ</th><th>ایف آئی آر نمبر</th>
             <th>تھانہ</th><th>تاریخ مقدمہ</th><th>زیر دفعہ</th><th>پوزیشن مقدمہ</th><th>پوزیشن ملزم</th><th>ماخذ</th>
           </tr>
         </thead>
@@ -212,7 +212,7 @@ input[type=date] { direction: ltr; }
       <div id="more" class="more" hidden><button id="moreBtn" type="button" class="secondary">مزید دکھائیں</button></div>
     </div>
     <div class="note">
-      شناختی کارڈ نمبر ڈیٹا میں صرف انہی ریکارڈز میں درج ہے جن کی PDF میں یہ کالم موجود تھا۔ پتہ PDF میں موجود نہیں ہے۔<br>
+      شناختی کارڈ نمبر ڈیٹا میں صرف انہی ریکارڈز میں درج ہے جن کی PDF میں یہ کالم موجود تھا۔ پتہ صرف انہی ریکارڈز میں ہے جن کے اصل ڈیٹا میں درج تھا۔<br>
       ماخذ کا مطلب ہے: PDF فائل نمبر اور اس کا صفحہ نمبر۔
     </div>
   </main>
@@ -289,6 +289,12 @@ input[type=date] { direction: ltr; }
           <div><button id="dataBuild" type="button">data.enc.js بنائیں</button></div>
         </div>
         <div id="dataPs"></div>
+        <h3 class="sec-title" style="margin-top:20px">نیا تھانہ شامل کریں</h3>
+        <p class="helptext">صرف نئے تھانے کی json فائل چنیں۔ موجودہ ریکارڈ اسی طرح رہیں گے اور نئے ان میں شامل ہو جائیں گے۔</p>
+        <div class="formrow" style="grid-template-columns: 2fr auto">
+          <div><label for="addFile">نئی فائل</label><input id="addFile" type="file" accept=".json,application/json"></div>
+          <div><button id="addBuild" type="button">شامل کریں</button></div>
+        </div>
         <div id="dataMsg" class="msg"></div>
       </div>
     </div>
